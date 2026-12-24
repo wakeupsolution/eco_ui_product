@@ -42,7 +42,7 @@ import {
   Repeat,
   Store,
 } from "lucide-react";
-import API from "../api/auth";
+import API from "../api/api";
 import { useNavigate, BrowserRouter } from "react-router-dom";
 import {
   SEASON_CONFIG,

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import API from "../api/auth";
+import API from "../api/api";
 import {
   ArrowLeft,
   Home,
@@ -295,7 +295,7 @@ const AddNewAddressPage = () => {
     { label: "Phone Number", key: "phone", colSpan: "col-span-2" },
     {
       label: "Address",
-      
+
       key: "line1",
       colSpan: "col-span-2 md:col-span-1",
     },

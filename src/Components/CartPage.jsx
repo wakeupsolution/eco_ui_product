@@ -29,7 +29,7 @@ import {
   Tag,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/auth";
+import API from "../api/api";
 
 import { useCart } from "../context/CartContext.jsx";
 import { SEASON_CONFIG, getSeason } from "../SEASON_CONFIG.jsx";
@@ -529,57 +529,52 @@ const cartpage = () => {
 
   const MIN_ORDER_VALUE = bill?.minimum_order || 200;
   const amountNeeded = bill?.remaining_amount || 0;
- const canPlaceOrder =
-  amountNeeded === 0 &&
-  cart?.length > 0 &&
-  itemTotal > 0;
+  const canPlaceOrder = amountNeeded === 0 && cart?.length > 0 && itemTotal > 0;
 
   const { resetCart } = useCart();
- const placeOrder = async () => {
-  // ✅ prevent multiple clicks
-  if (orderLoading) return;
+  const placeOrder = async () => {
+    // ✅ prevent multiple clicks
+    if (orderLoading) return;
 
-  // ✅ Block empty cart order
-  if (!cart || cart.length === 0) {
-    toast.error("Your cart is empty. Add items to place order.");
-    return;
-  }
-
-  if (itemTotal <= 0) {
-    toast.error("Your cart total is invalid.");
-    return;
-  }
-
-  if (!canPlaceOrder) return;
-
-  if (!selectedAddress) {
-    toast.error("Please add or select a delivery address");
-    setShowAddressModal(true);
-    return;
-  }
-
-  if (!selectedPayment) {
-    toast.error("Select payment method");
-    return;
-  }
-
-  try {
-    setOrderLoading(true);   // ✅ LOCK
-
-    if (selectedPayment.id === "cod") {
-      await submitFinalOrder("COD", "Pending", null);
+    // ✅ Block empty cart order
+    if (!cart || cart.length === 0) {
+      toast.error("Your cart is empty. Add items to place order.");
       return;
     }
 
-    await startRazorpayPayment();
-  } catch (e) {
-    console.log(e);
-  } finally {
-    setOrderLoading(false); // ✅ UNLOCK
-  }
-};
+    if (itemTotal <= 0) {
+      toast.error("Your cart total is invalid.");
+      return;
+    }
 
+    if (!canPlaceOrder) return;
 
+    if (!selectedAddress) {
+      toast.error("Please add or select a delivery address");
+      setShowAddressModal(true);
+      return;
+    }
+
+    if (!selectedPayment) {
+      toast.error("Select payment method");
+      return;
+    }
+
+    try {
+      setOrderLoading(true); // ✅ LOCK
+
+      if (selectedPayment.id === "cod") {
+        await submitFinalOrder("COD", "Pending", null);
+        return;
+      }
+
+      await startRazorpayPayment();
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setOrderLoading(false); // ✅ UNLOCK
+    }
+  };
 
   const startRazorpayPayment = async () => {
     try {
@@ -604,8 +599,8 @@ const cartpage = () => {
         },
 
         upi: isMobile
-    ? { flow: "intent" } // ✅ Mobile → open apps
-    : { flow: "collect" },
+          ? { flow: "intent" } // ✅ Mobile → open apps
+          : { flow: "collect" },
 
         config: {
           display: {
@@ -615,7 +610,7 @@ const cartpage = () => {
                 instruments: [
                   {
                     method: "upi",
-                    flows: ["intent","collect", "qr"],
+                    flows: ["intent", "collect", "qr"],
                     apps: ["google_pay", "phonepe", "paytm", "bhim"], // ✅ add apps
                   },
                 ],
@@ -1232,19 +1227,22 @@ const cartpage = () => {
                 )}
               </div>
 
-             <button
-  onClick={placeOrder}
-  disabled={!canPlaceOrder || orderLoading}
-  className={`w-full py-4 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center gap-2 transition-all
+              <button
+                onClick={placeOrder}
+                disabled={!canPlaceOrder || orderLoading}
+                className={`w-full py-4 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center gap-2 transition-all
     ${
       canPlaceOrder && !orderLoading
         ? `${theme.primary} text-white hover:brightness-110 active:scale-95`
         : "bg-slate-300 text-slate-500 cursor-not-allowed"
     }`}
->
-  {orderLoading ? "Placing Order..." : canPlaceOrder ? "Place Order" : `Add ₹${amountNeeded} more`}
-</button>
-
+              >
+                {orderLoading
+                  ? "Placing Order..."
+                  : canPlaceOrder
+                  ? "Place Order"
+                  : `Add ₹${amountNeeded} more`}
+              </button>
             </div>
           </div>
         </div>
@@ -1282,7 +1280,7 @@ const cartpage = () => {
 
           <button
             onClick={placeOrder}
-            disabled={!canPlaceOrder  || orderLoading } 
+            disabled={!canPlaceOrder || orderLoading}
             className={`flex-1 rounded-xl py-3 px-4 flex justify-between items-center shadow-lg transition-transform ${
               canPlaceOrder
                 ? `${theme.primary} text-white active:scale-95`

@@ -9,7 +9,7 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import API from "../api/auth";
+import API from "../api/api";
 
 // ---------------- STATUS FLOW ----------------
 const STATUS_FLOW = [
@@ -48,13 +48,10 @@ const TrackOrderPage = () => {
             status: s.status.toLowerCase(),
           }));
 
-          const lastStatus =
-            backendSteps[backendSteps.length - 1]?.status;
+          const lastStatus = backendSteps[backendSteps.length - 1]?.status;
 
           const uiSteps = STATUS_FLOW.map((step) => {
-            const found = backendSteps.find(
-              (b) => b.status === step.key
-            );
+            const found = backendSteps.find((b) => b.status === step.key);
 
             return {
               label: step.label,
@@ -155,9 +152,7 @@ const TrackOrderPage = () => {
                   </h4>
 
                   {step.time && (
-                    <p className="text-xs text-slate-500 mt-1">
-                      {step.time}
-                    </p>
+                    <p className="text-xs text-slate-500 mt-1">{step.time}</p>
                   )}
 
                   {step.status === "current" && (

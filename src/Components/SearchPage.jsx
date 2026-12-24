@@ -10,7 +10,7 @@ import {
   Leaf,
 } from "lucide-react";
 
-import API from "../api/auth";
+import API from "../api/api";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -115,7 +115,7 @@ export default function SearchPage() {
 
   const cartCount = cartItems.reduce(
     (sum, item) => sum + Number(item.quantity || 0),
-    0
+    0,
   );
 
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function SearchPage() {
     return (allProducts || []).filter(
       (p) =>
         p.name?.toLowerCase().includes(query.toLowerCase()) ||
-        p.category?.toLowerCase().includes(query.toLowerCase())
+        p.category?.toLowerCase().includes(query.toLowerCase()),
     );
   }, [query, allProducts]);
 
@@ -223,7 +223,9 @@ export default function SearchPage() {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-500 ${theme.gradient}`}>
+    <div
+      className={`min-h-screen transition-colors duration-500 ${theme.gradient}`}
+    >
       {/* --- STICKY HEADER --- */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-3 md:gap-8">
@@ -232,7 +234,9 @@ export default function SearchPage() {
             className="hidden md:flex items-center gap-3 shrink-0 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <div className={`p-2 rounded-xl ${theme.primary} text-white shadow-lg`}>
+            <div
+              className={`p-2 rounded-xl ${theme.primary} text-white shadow-lg`}
+            >
               <Leaf size={20} fill="currentColor" className="opacity-90" />
             </div>
             <div className="hidden sm:block">
@@ -252,7 +256,11 @@ export default function SearchPage() {
               type="text"
               placeholder="Search groceries..."
               className={`w-full pl-10 md:pl-12 pr-10 py-2.5 md:py-3 rounded-xl md:rounded-2xl border-none outline-none transition-all text-sm md:text-base
-                ${isFocused ? "bg-white ring-2 ring-emerald-100 shadow-md" : "bg-gray-100/80 hover:bg-gray-100"}
+                ${
+                  isFocused
+                    ? "bg-white ring-2 ring-emerald-100 shadow-md"
+                    : "bg-gray-100/80 hover:bg-gray-100"
+                }
               `}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -261,8 +269,9 @@ export default function SearchPage() {
             />
 
             <Search
-              className={`absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 transition-colors ${isFocused ? "text-emerald-600" : "text-gray-400"
-                }`}
+              className={`absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 transition-colors ${
+                isFocused ? "text-emerald-600" : "text-gray-400"
+              }`}
             />
 
             {query && (
@@ -311,7 +320,8 @@ export default function SearchPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
                 {results.map((item) => {
                   const qty =
-                    cartItems.find((c) => c.product_id === item.id)?.quantity || 0;
+                    cartItems.find((c) => c.product_id === item.id)?.quantity ||
+                    0;
 
                   const loading = cartLoadingId === item.id;
 
@@ -322,14 +332,20 @@ export default function SearchPage() {
                   return (
                     <div
                       key={item.id}
-                      className={`bg-white p-3 md:p-4 rounded-2xl md:rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-row sm:flex-col gap-4 sm:gap-0  ${isstockchk ? "opacity-70" : "hover:shadow-lg"} `}
+                      className={`bg-white p-3 md:p-4 rounded-2xl md:rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-row sm:flex-col gap-4 sm:gap-0  ${
+                        isstockchk ? "opacity-70" : "hover:shadow-lg"
+                      } `}
                     >
                       {/* Image */}
                       <div className="h-28 md:h-36 bg-gray-50 rounded-lg mb-3 relative overflow-hidden">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className={`w-full h-full object-cover group-hover:scale-110 transition-transform duration-500  ${isstockchk ? "blur-sm grayscale" : "group-hover:scale-110"}`}
+                          className={`w-full h-full object-cover group-hover:scale-110 transition-transform duration-500  ${
+                            isstockchk
+                              ? "blur-sm grayscale"
+                              : "group-hover:scale-110"
+                          }`}
                         />
                         {isstockchk && (
                           <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs font-bold">
@@ -353,11 +369,11 @@ export default function SearchPage() {
                           <span className="text-base md:text-lg font-black text-gray-900">
                             ₹{item.price}
                           </span>
-                             {item.mrp > item.price && (
-              <span className="text-xs text-gray-400 line-through">
-                ₹{item.mrp}
-              </span>
-            )}
+                          {item.mrp > item.price && (
+                            <span className="text-xs text-gray-400 line-through">
+                              ₹{item.mrp}
+                            </span>
+                          )}
                           {/* Controls */}
                           <div className="shrink-0">
                             {qty === 0 ? (
@@ -365,10 +381,11 @@ export default function SearchPage() {
                                 disabled={loading || isstockchk}
                                 onClick={() => handleAddToCart(item.id)}
                                 className={`px-4 md:px-5 py-1.5 md:py-2 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition-colors flex items-center justify-center gap-2
-                                 ${loading || isstockchk
-                                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                                    : "bg-emerald-600 text-white hover:bg-emerald-700"
-                                  }
+                                 ${
+                                   loading || isstockchk
+                                     ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                     : "bg-emerald-600 text-white hover:bg-emerald-700"
+                                 }
                                `}
                               >
                                 {loading ? (
@@ -383,7 +400,11 @@ export default function SearchPage() {
                                   disabled={loading}
                                   onClick={() => handleRemoveFromCart(item.id)}
                                   className={`w-6 h-6 md:w-7 md:h-7 bg-white rounded-md md:rounded-lg shadow-sm font-bold text-emerald-600 text-sm
-                                     ${loading ? "opacity-60 cursor-not-allowed" : ""}
+                                     ${
+                                       loading
+                                         ? "opacity-60 cursor-not-allowed"
+                                         : ""
+                                     }
                                    `}
                                 >
                                   -
@@ -397,10 +418,11 @@ export default function SearchPage() {
                                   disabled={loading || isstockchk}
                                   onClick={() => handleAddToCart(item.id)}
                                   className={`w-6 h-6 md:w-7 md:h-7 bg-white rounded-md md:rounded-lg shadow-sm font-bold text-emerald-600 text-sm
-                                     ${loading || isstockchk
-                                      ? "opacity-60 cursor-not-allowed"
-                                      : ""
-                                    }
+                                     ${
+                                       loading || isstockchk
+                                         ? "opacity-60 cursor-not-allowed"
+                                         : ""
+                                     }
                                  `}
                                 >
                                   +
@@ -413,7 +435,6 @@ export default function SearchPage() {
                     </div>
                   );
                 })}
-
               </div>
             ) : (
               <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">

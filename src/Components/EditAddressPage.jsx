@@ -1,11 +1,17 @@
 // src/pages/EditAddressPage.jsx
 import React, { useState, useRef, useEffect } from "react";
-import { 
-  ArrowLeft, Home, Briefcase, Navigation, MapPin, Search, 
-  Crosshair, Loader2 
+import {
+  ArrowLeft,
+  Home,
+  Briefcase,
+  Navigation,
+  MapPin,
+  Search,
+  Crosshair,
+  Loader2,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import API from "../api/auth";
+import API from "../api/api";
 import { editAddressAPI } from "../api/addressAPI";
 
 /* ---------------- SEASON CONFIG ---------------- */
@@ -16,7 +22,7 @@ const SEASON_CONFIG = {
     primaryRing: "focus:ring-indigo-600",
     primaryText: "text-indigo-600",
     border: "border-indigo-200",
-    light: "bg-indigo-50"
+    light: "bg-indigo-50",
   },
   summer: {
     gradient: "bg-orange-50",
@@ -24,7 +30,7 @@ const SEASON_CONFIG = {
     primaryRing: "focus:ring-orange-500",
     primaryText: "text-orange-600",
     border: "border-orange-200",
-    light: "bg-orange-50"
+    light: "bg-orange-50",
   },
   spring: {
     gradient: "bg-emerald-50",
@@ -32,7 +38,7 @@ const SEASON_CONFIG = {
     primaryRing: "focus:ring-emerald-600",
     primaryText: "text-emerald-600",
     border: "border-emerald-200",
-    light: "bg-emerald-50"
+    light: "bg-emerald-50",
   },
   monsoon: {
     gradient: "bg-teal-50",
@@ -40,7 +46,7 @@ const SEASON_CONFIG = {
     primaryRing: "focus:ring-teal-600",
     primaryText: "text-teal-600",
     border: "border-teal-200",
-    light: "bg-teal-50"
+    light: "bg-teal-50",
   },
 };
 
@@ -67,7 +73,7 @@ const EditAddressPage = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [detectedAddress, setDetectedAddress] = useState("");
-  
+
   // Initialize state with ORIGINAL data
   const [address, setAddress] = useState({
     name: original?.name || "",
@@ -113,12 +119,10 @@ const EditAddressPage = () => {
     } catch (e) {
       console.error("Autofill error", e);
     } finally {
-        setTimeout(() => setLoading(false), 500); 
+      setTimeout(() => setLoading(false), 500);
     }
   };
   // ✅ AUTO REDIRECT TO EDIT PAGE IF ADDRESS EXISTS
-
-
 
   /* ---------------- MAP INIT ---------------- */
   useEffect(() => {
@@ -144,7 +148,7 @@ const EditAddressPage = () => {
 
     // Listeners
     markerRef.current.addListener("dragend", (e) =>
-      fetchAutofill(e.latLng.lat(), e.latLng.lng())
+      fetchAutofill(e.latLng.lat(), e.latLng.lng()),
     );
 
     mapInstanceRef.current.addListener("click", (e) => {
@@ -154,7 +158,7 @@ const EditAddressPage = () => {
 
     const ac = new window.google.maps.places.Autocomplete(
       searchInputRef.current,
-      { types: ["geocode", "establishment"] }
+      { types: ["geocode", "establishment"] },
     );
 
     ac.addListener("place_changed", () => {
@@ -164,23 +168,26 @@ const EditAddressPage = () => {
       mapInstanceRef.current.setCenter(p.geometry.location);
       fetchAutofill(p.geometry.location.lat(), p.geometry.location.lng());
     });
-  }, [original]); 
+  }, [original]);
 
   /* ---------------- CURRENT LOCATION ---------------- */
   const getCurrentLocation = () => {
     setLoading(true);
     if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((p) => {
-            const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
-            mapInstanceRef.current.setCenter(pos);
-            markerRef.current.setPosition(pos);
-            fetchAutofill(p.coords.latitude, p.coords.longitude);
-        }, (err) => {
-            console.error(err);
-            setLoading(false);
-        });
+      navigator.geolocation.getCurrentPosition(
+        (p) => {
+          const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+          mapInstanceRef.current.setCenter(pos);
+          markerRef.current.setPosition(pos);
+          fetchAutofill(p.coords.latitude, p.coords.longitude);
+        },
+        (err) => {
+          console.error(err);
+          setLoading(false);
+        },
+      );
     } else {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -200,11 +207,13 @@ const EditAddressPage = () => {
   /* ---------------- SAVE (EDIT MODE) ---------------- */
   const saveEditedAddress = async () => {
     const finalFullAddress =
-  detectedAddress?.trim() ||
-  `${address.line1 || ""}, ${address.line2 || ""}, ${address.landmark || ""}, ${address.city || ""} - ${address.pin || ""}`
-    .replace(/,\s*,/g, ",")
-    .replace(/\s+/g, " ")
-    .trim();
+      detectedAddress?.trim() ||
+      `${address.line1 || ""}, ${address.line2 || ""}, ${
+        address.landmark || ""
+      }, ${address.city || ""} - ${address.pin || ""}`
+        .replace(/,\s*,/g, ",")
+        .replace(/\s+/g, " ")
+        .trim();
     if (!validate()) return;
     setLoading(true);
 
@@ -223,15 +232,14 @@ const EditAddressPage = () => {
     };
 
     try {
-        const { data } = await editAddressAPI(original.address_id, payload);
-        if (data.status === 1) {
-  navigate("/cart", { state: { addressEdited: true } });
-}
-
+      const { data } = await editAddressAPI(original.address_id, payload);
+      if (data.status === 1) {
+        navigate("/cart", { state: { addressEdited: true } });
+      }
     } catch (e) {
-        console.error("Save error", e);
+      console.error("Save error", e);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -239,7 +247,11 @@ const EditAddressPage = () => {
     { label: "Full Name", key: "name", colSpan: "col-span-2" },
     { label: "Phone Number", key: "phone", colSpan: "col-span-2" },
     { label: "Address", key: "line1", colSpan: "col-span-2 md:col-span-1" },
-    { label: "Street / Area", key: "line2", colSpan: "col-span-2 md:col-span-1" },
+    {
+      label: "Street / Area",
+      key: "line2",
+      colSpan: "col-span-2 md:col-span-1",
+    },
     { label: "Landmark", key: "landmark", colSpan: "col-span-2" },
     { label: "City", key: "city", colSpan: "col-span-1" },
     { label: "Pincode", key: "pin", colSpan: "col-span-1" },
@@ -262,11 +274,9 @@ const EditAddressPage = () => {
 
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           {/* LEFT COLUMN: MAP (Sticky) */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <div className="bg-white p-1 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden group">
-              
               {/* Map Search Overlay */}
               <div className="absolute top-4 left-4 right-4 z-10">
                 <div className="relative shadow-lg rounded-xl">
@@ -282,11 +292,17 @@ const EditAddressPage = () => {
               </div>
 
               {/* Map Container */}
-              <div ref={mapRef} className="h-[400px] w-full rounded-2xl bg-slate-100" />
+              <div
+                ref={mapRef}
+                className="h-[400px] w-full rounded-2xl bg-slate-100"
+              />
 
               {/* Center Pin Indicator */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 opacity-0 group-hover:opacity-50 transition-opacity">
-                 <MapPin size={40} className={`fill-current ${theme.primaryText} mb-8`} />
+                <MapPin
+                  size={40}
+                  className={`fill-current ${theme.primaryText} mb-8`}
+                />
               </div>
             </div>
 
@@ -297,8 +313,9 @@ const EditAddressPage = () => {
               className={`
                 w-full py-3 px-4 rounded-xl flex items-center justify-center gap-2 
                 border-2 font-semibold transition-all duration-200
-                ${loading 
-                    ? "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed" 
+                ${
+                  loading
+                    ? "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed"
                     : `bg-white ${theme.border} ${theme.primaryText} hover:${theme.light} hover:border-transparent shadow-sm`
                 }
               `}
@@ -310,36 +327,51 @@ const EditAddressPage = () => {
               )}
               {loading ? "Detecting location..." : "Use Current Location"}
             </button>
-            
+
             {/* Show detected address */}
             {detectedAddress && (
-                <div className="bg-white/60 backdrop-blur border border-slate-200 p-4 rounded-xl text-sm text-slate-600 flex gap-3 items-start">
-                  <MapPin className={`shrink-0 mt-0.5 ${theme.primaryText}`} size={16} />
-                  <span>{detectedAddress}</span>
-                </div>
+              <div className="bg-white/60 backdrop-blur border border-slate-200 p-4 rounded-xl text-sm text-slate-600 flex gap-3 items-start">
+                <MapPin
+                  className={`shrink-0 mt-0.5 ${theme.primaryText}`}
+                  size={16}
+                />
+                <span>{detectedAddress}</span>
+              </div>
             )}
           </div>
 
           {/* RIGHT COLUMN: FORM */}
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 relative overflow-hidden">
-              
               {/* ---------------- LOADING OVERLAY ---------------- */}
               {loading && (
                 <div className="absolute inset-0 z-20 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-slate-500 rounded-3xl">
-                   <Loader2 size={40} className={`animate-spin mb-2 ${theme.primaryText}`} />
-                   <p className="text-sm font-medium animate-pulse">Updating location details...</p>
+                  <Loader2
+                    size={40}
+                    className={`animate-spin mb-2 ${theme.primaryText}`}
+                  />
+                  <p className="text-sm font-medium animate-pulse">
+                    Updating location details...
+                  </p>
                 </div>
               )}
 
               <div className="flex items-center justify-between mb-6">
-                 <h2 className="text-lg font-bold text-slate-800">Edit Details</h2>
-                 <span className={`text-xs font-medium px-2 py-1 rounded ${theme.light} ${theme.primaryText}`}>Editing Mode</span>
+                <h2 className="text-lg font-bold text-slate-800">
+                  Edit Details
+                </h2>
+                <span
+                  className={`text-xs font-medium px-2 py-1 rounded ${theme.light} ${theme.primaryText}`}
+                >
+                  Editing Mode
+                </span>
               </div>
 
               {/* Address Type Selector */}
               <div className="mb-8">
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Address Type</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+                  Address Type
+                </label>
                 <div className="grid grid-cols-3 gap-3">
                   {[
                     { label: "Home", icon: Home },
@@ -353,9 +385,10 @@ const EditAddressPage = () => {
                         onClick={() => handleChange("type", item.label)}
                         className={`
                           flex items-center justify-center gap-2 py-3 px-4 rounded-xl border text-sm font-semibold transition-all duration-200
-                          ${active 
-                            ? `${theme.primary} border-transparent text-white shadow-md shadow-indigo-200` 
-                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300"
+                          ${
+                            active
+                              ? `${theme.primary} border-transparent text-white shadow-md shadow-indigo-200`
+                              : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300"
                           }
                         `}
                       >
@@ -379,18 +412,28 @@ const EditAddressPage = () => {
                     </label>
                     <input
                       disabled={loading}
-                      value={address[key] || ""} 
+                      value={address[key] || ""}
                       onChange={(e) => {
-                         handleChange(key, e.target.value);
-                         setErrors((p) => ({ ...p, [key]: "" }));
+                        handleChange(key, e.target.value);
+                        setErrors((p) => ({ ...p, [key]: "" }));
                       }}
                       className={`
                         w-full px-4 py-3 rounded-xl border
-                        ${loading ? "bg-slate-100 text-slate-400" : "bg-slate-50 text-slate-700"}
-                        ${errors[key] ? "border-red-400 ring-2 ring-red-200" : "border-slate-200"}
+                        ${
+                          loading
+                            ? "bg-slate-100 text-slate-400"
+                            : "bg-slate-50 text-slate-700"
+                        }
+                        ${
+                          errors[key]
+                            ? "border-red-400 ring-2 ring-red-200"
+                            : "border-slate-200"
+                        }
                         text-sm font-medium transition-all
                         focus:bg-white focus:outline-none focus:ring-2
-                        ${errors[key] ? "focus:ring-red-300" : theme.primaryRing}
+                        ${
+                          errors[key] ? "focus:ring-red-300" : theme.primaryRing
+                        }
                       `}
                       placeholder={`Enter ${label.toLowerCase()}`}
                       inputMode={key === "phone" ? "numeric" : "text"}
@@ -408,26 +451,30 @@ const EditAddressPage = () => {
               {/* Save Button */}
               <div className="mt-8 pt-6 border-t border-slate-100">
                 <button
-                    onClick={saveEditedAddress}
-                    disabled={loading}
-                    className={`
+                  onClick={saveEditedAddress}
+                  disabled={loading}
+                  className={`
                         w-full py-4 rounded-xl text-white font-bold text-lg shadow-xl shadow-indigo-100 
-                        ${loading ? "bg-slate-400 cursor-wait" : `${theme.primary} hover:opacity-90 active:scale-[0.98]`}
+                        ${
+                          loading
+                            ? "bg-slate-400 cursor-wait"
+                            : `${theme.primary} hover:opacity-90 active:scale-[0.98]`
+                        }
                         transition-all flex justify-center items-center gap-2
                     `}
                 >
-                    {loading ? (
-                        <>
-                           <Loader2 size={20} className="animate-spin" />
-                           <span>Saving...</span>
-                        </>
-                    ) : "Save Changes"}
+                  {loading ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    "Save Changes"
+                  )}
                 </button>
               </div>
-
             </div>
           </div>
-
         </div>
       </div>
     </div>

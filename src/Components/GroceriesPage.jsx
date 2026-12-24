@@ -16,17 +16,10 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Footer from "./Footer";
-const STORE_ID = Number(import.meta.env.VITE_STORE_ID);
+import api from "../api/api";
 
-// --- MOCK NAVIGATION (Replaces react-router-dom for standalone preview) ---
-// const useNavigate = () => {
-//   return (path) => {
-//     console.log(`Navigation triggered to: ${path}`);
-//     if (path === -1) {
-//       console.log("Navigating Back");
-//     }
-//   };
-// };
+
+
 
 // --- 1. SEASONAL CONFIGURATION (Shared) ---
 const SEASON_CONFIG = {
@@ -208,58 +201,36 @@ function GroceriesPage() {
 
   const theme = SEASON_CONFIG[currentSeason];
 
-  // const categories = [
-  //   { name: "Dairy, Eggs & Breads", img: "https://i.postimg.cc/ZRZrjYGJ/1.png" },
-  //   { name: "Rice, Atta & Dal", img: "https://i.postimg.cc/tTKPMT9r/2.png" },
-  //   { name: "Masalas & Dry Fruits", img: "https://i.postimg.cc/XYx9nSg4/3.png" },
-  //   { name: "Edible Oil & Ghee", img: "https://i.postimg.cc/VvRP8yS8/4.png" },
-  //   { name: "Chips & Namkeens", img: "https://i.postimg.cc/L4wpJ17d/5.png" },
-  //   { name: "Drinks & Juices", img: "https://i.postimg.cc/GhMY3VVq/6.png" },
-  //   { name: "Sweets & Chocolates", img: "https://i.postimg.cc/VNtnQh33/7.png" },
-  //   { name: "Bakery & Biscuits", img: "https://i.postimg.cc/kXKcLrwB/8.png" },
-  //   { name: "Instant & Frozen", img: "https://i.postimg.cc/jd8Q8mPS/9.png" },
-  //   { name: "Batter & Breakfast", img: "https://i.postimg.cc/hPy0bSH3/10.png" },
-  //   { name: "Mayonnaise & Sauces", img: "https://i.postimg.cc/fWPfMZbN/11.png" },
-  //   { name: "Tea, Coffee & More", img: "https://i.postimg.cc/nLKcYS02/12.png" },
-  //   { name: "Cleaning Essentials", img: "https://i.postimg.cc/jdXP14k0/13.png" },
-  //   { name: "Personal Care", img: "https://i.postimg.cc/gjyHfH56/14.png" },
-  //   { name: "Health & Pharma", img: "https://i.postimg.cc/T1VS4GJK/15.png" },
-  //   { name: "Stationery & Party Needs", img: "https://i.postimg.cc/XJDbHj6V/16.png" },
-  //   { name: "Baby Care", img: "https://i.postimg.cc/T1PdJGW3/17.png" },
-  //   { name: "Home Needs", img: "https://i.postimg.cc/ZnmwJNCf/18.png" },
-  // ];
+  
 
- const fetchCategory = async () => {
+
+
+const fetchCategory = async () => {
   try {
     setLoading(true);
 
-    const response = await axios.post(
-      "https://eco-api.wakeupsolution.in/product/allcatedetails",
+    const response = await api.post(
+      "/product/allcatedetails",
       {
         mode_fetchorall: 0,
-        cate_id: 0
-      },
-      {
-        headers: {
-          "X-API-Key": "pk_test_ibTC5AKBvCV-hSHufIm8I86n6VYpCjls4tSczL63g6A",
-          "Content-Type": "application/json"
-        }
+        cate_id: 0,
       }
     );
-
+console.log("api key",api)
     const formatted = formatCategories(response.data.data);
 
     setCategories(formatted);
 
     console.log("Formatted Categories:", formatted);
-
   } catch (error) {
-    console.error("Category fetch error:", error.response?.data || error.message);
+    console.error(
+      "Category fetch error:",
+      error.response?.data || error.message
+    );
   } finally {
     setLoading(false);
   }
 };
-
   const formatCategories = (items) => {
     return items.map((item) => ({
       cat_id: item.categories_id || 0,
